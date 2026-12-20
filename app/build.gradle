@@ -3,7 +3,7 @@ plugins {
     id 'org.jetbrains.kotlin.android'
 }
 android {
-    namespace 'com.wta.pocketdocs'
+    namespace 'com.wta.app'
     compileSdk 36
     defaultConfig {
         applicationId 'com.wta.pocketdocs'
