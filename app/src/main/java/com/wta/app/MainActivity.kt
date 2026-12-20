@@ -15,7 +15,7 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.swiperefreshlayout.widget.SwipeRefreshLayout
 
 class MainActivity : AppCompatActivity() {
-    private val startUrl = "https://en.m.wikipedia.org"
+    private val startUrl = "https://developer.android.com/jetpack"
     private lateinit var webView: WebView
     private lateinit var swipeRefresh: SwipeRefreshLayout
     private lateinit var offlineView: View
