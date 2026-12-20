@@ -1,0 +1,6 @@
+<resources>
+    <style name="Theme.WTA" parent="Theme.AppCompat.DayNight.NoActionBar">
+        <item name="colorPrimary">#1D4ED8</item>
+        <item name="colorPrimaryDark">#0F172A</item>
+    </style>
+</resources>
