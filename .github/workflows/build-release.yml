@@ -1,0 +1,44 @@
+name: Build WTA Release (APK + AAB)
+on:
+  workflow_dispatch:
+jobs:
+  build-release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v5
+      - name: Restore release keystore
+        env:
+          WTA_KEYSTORE_B64: ${{ secrets.WTA_KEYSTORE_B64 }}
+        run: |
+          test -n "$WTA_KEYSTORE_B64" || { echo "Missing WTA_KEYSTORE_B64" >&2; exit 1; }
+          mkdir -p ~/.android
+          printf '%s' "$WTA_KEYSTORE_B64" | tr -d '\n\r ' | base64 -d > ~/.android/wta-release.jks
+          test -s ~/.android/wta-release.jks
+      - name: Ensure Gradle wrapper
+        run: |
+          if [ ! -x ./gradlew ]; then
+            gradle wrapper --gradle-version 8.9 --distribution-type bin
+            chmod +x gradlew
+          fi
+      - name: Build signed APK and AAB
+        env:
+          WTA_KEYSTORE_PATH: /home/runner/.android/wta-release.jks
+          WTA_STORE_PASS: ${{ secrets.WTA_STORE_PASS }}
+          WTA_KEY_ALIAS: ${{ secrets.WTA_KEY_ALIAS }}
+          WTA_KEY_PASS: ${{ secrets.WTA_KEY_PASS }}
+        run: ./gradlew assembleRelease bundleRelease --no-daemon
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wta-release-apk
+          path: app/build/outputs/apk/release/*.apk
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wta-release-aab
+          path: app/build/outputs/bundle/release/*.aab
+          if-no-files-found: error
