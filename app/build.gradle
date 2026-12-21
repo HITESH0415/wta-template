@@ -17,6 +17,24 @@ android {
         targetCompatibility JavaVersion.VERSION_17
     }
     kotlinOptions { jvmTarget = '17' }
+    signingConfigs {
+        release {
+            def ksPath = System.getenv("WTA_KEYSTORE_PATH")
+            if (ksPath) {
+                storeFile file(ksPath)
+                storePassword System.getenv("WTA_STORE_PASS")
+                keyAlias System.getenv("WTA_KEY_ALIAS")
+                keyPassword System.getenv("WTA_KEY_PASS")
+            }
+        }
+    }
+    buildTypes {
+        release {
+            minifyEnabled false
+            shrinkResources false
+            signingConfig signingConfigs.release
+        }
+    }
 }
 dependencies {
     implementation 'androidx.core:core-ktx:1.15.0'
